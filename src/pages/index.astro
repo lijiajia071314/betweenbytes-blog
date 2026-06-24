@@ -1,0 +1,112 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.home-hero {
+				text-align: center;
+				padding: 3em 0 2em;
+			}
+			.home-hero h1 {
+				font-size: 2.5em;
+				margin: 0 0 0.3em;
+			}
+			.home-hero p {
+				font-size: 1.1em;
+				color: rgb(var(--gray));
+				max-width: 600px;
+				margin: 0 auto;
+			}
+			.recent-posts {
+				margin-top: 2em;
+			}
+			.recent-posts h2 {
+				font-size: 1.3em;
+				margin-bottom: 1em;
+			}
+			.post-list {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+			}
+			.post-list li {
+				margin-bottom: 1.5em;
+			}
+			.post-list a {
+				text-decoration: none;
+				color: inherit;
+				display: block;
+			}
+			.post-list a:hover .post-title {
+				color: var(--accent);
+			}
+			.post-title {
+				font-size: 1.2em;
+				margin: 0 0 0.3em;
+				transition: color 0.2s;
+			}
+			.post-meta {
+				font-size: 0.9em;
+				color: rgb(var(--gray));
+				margin: 0;
+			}
+			.post-desc {
+				margin: 0.3em 0 0;
+				color: rgb(var(--gray));
+				font-size: 0.95em;
+			}
+			.view-all {
+				display: inline-block;
+				margin-top: 1em;
+				color: var(--accent);
+				text-decoration: none;
+				font-weight: 500;
+			}
+			.view-all:hover {
+				text-decoration: underline;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="home-hero">
+				<h1>👋 你好，我是 Between Bytes</h1>
+				<p>技术笔记 · 作品集 · 随想</p>
+				<p>记录折腾路上的踩坑与收获</p>
+			</section>
+
+			<section class="recent-posts">
+				<h2>📝 最近文章</h2>
+				<ul class="post-list">
+					{
+						posts.slice(0, 5).map((post) => (
+							<li>
+								<a href={`/blog/${post.id}/`}>
+									<h3 class="post-title">{post.data.title}</h3>
+									<p class="post-meta"><FormattedDate date={post.data.pubDate} /></p>
+									{post.data.description && <p class="post-desc">{post.data.description}</p>}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+				{posts.length > 5 && <a href="/blog" class="view-all">查看全部文章 →</a>}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
